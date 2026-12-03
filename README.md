@@ -1,29 +1,20 @@
-# UPS Buddies v1.5.4 — experimental generic HID beta
+# UPS Buddies
 
-kT Apps · https://ktapps.app/
+*Your desktop power companion.*
 
-Basic monitoring uses UPower. Optional electrical telemetry discovers standard HID UPS feature fields through the USB interface associated with UPower. No model or vendor whitelist. Unknown units, unsupported fields and ambiguous interfaces fall back to basic monitoring. Only GET_FEATURE requests are used. Estimated watts are load percentage times rated watts, not measured consumption.
+UPS Buddies is a KDE Plasma 6 widget by kT Apps that shows the status of one USB-connected uninterruptible power supply (UPS). It uses Linux UPower for basic monitoring and discovers optional electrical readings through standard USB HID measurements.
 
-## Install / upgrade
+## What it shows
 
-Requires Plasma 6, UPower, Python 3; optional setup requires Konsole, sudo and udev. Upgrade using `kpackagetool6 --type Plasma/Applet --upgrade /path/to/ups-buddies-v1.5.4.plasmoid` and `systemctl --user restart plasma-plasmashell.service`.
+- **Battery and power status** including charge percentage, charging or discharging state, AC mains or battery power, communication status, and UPower warnings.
+- **Optional electrical telemetry** including output load, rated output power, input voltage, battery voltage, and estimated runtime, depending on what the UPS exposes.
+- **Estimated power use** calculated from output load and rated output power when both are available.
+- **Configurable display** with visual battery thresholds, a refresh interval, and controls for showing telemetry and UPower policy details.
 
-## Permissions
+Basic monitoring requires a USB UPS recognised by UPower and needs no additional USB permissions. Compatible HID readings may require optional device access. KDE and UPower continue to manage system power policy and shutdown.
 
-Use Hardware settings or the setup button. Review the generated vendor/product/interface rule before confirming. Reconnect only the USB communication cable when prompted and press Enter. Removal deletes only the UPS Buddies rule; other rules can retain access. The rule grants active desktop user device access, not enforced read-only access. No shutdown policies are changed.
+## v1.5.4 pre-release hardware testing
 
-Manual check: `python3 ~/.local/share/plasma/plasmoids/com.ktapps.upsbuddies/contents/scripts/read-ups.py`.
+Live testing has covered one APC Back-UPS BGM2200B-GR on Kubuntu 26.04 with Plasma 6.6.7 and Wayland. Feedback from other UPS models and Plasma 6 distributions is welcome. If you share your results, include your UPS model, distribution, Plasma version, which readings appeared, and any unexpected behaviour. Review screenshots for private information before posting.
 
-Manual setup: `bash ~/.local/share/plasma/plasmoids/com.ktapps.upsbuddies/contents/scripts/setup-usb-permissions.sh install` (or `remove`, `check`).
-
-## Recovery
-
-If Plasma fails, switch to Ctrl+Alt+F3, log in, run `systemctl --user stop plasma-plasmashell.service`, then `mkdir -p ~/plasma-widget-backup` and `mv ~/.local/share/plasma/plasmoids/com.ktapps.upsbuddies ~/plasma-widget-backup/`, then reboot. Reinstall the previous working package if necessary.
-
-## Limitations
-
-Experimental parser supports selected standard feature usages and units, not every HID descriptor or device. Single UPS only. No live hardware or Plasma runtime validation performed for v1.5.4; discovery and guided setup were verified on one UPS in v1.5.3. Permission rule application requires testing on target distribution. Automatic desktop container shrinking remains unchanged. Synthetic parser and response decoding tests are included; not a full hardware test suite.
-
-## v1.5.4 changes
-
-Accept short feature responses when the requested field is fully present, retaining descriptor-derived request sizes and offsets. Reject wrong report IDs and truncated fields. Permit wider voltage fields with an inherited 255 logical maximum, subject to physical bounds. Report available when all discovered capabilities are read, even if fewer than five exist. No UI, permission or geometry changes. Existing permissions need not be reinstalled.
+[Quick install guide](UPS-Buddies-Quick-Install.md) · [v1.5.4 technical notes](UPS-Buddies-v1.5.4-README.md) · [kT Apps](https://ktapps.app/)
