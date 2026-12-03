@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"><kcfgfile name=""/><group name="General">
-<entry name="percentageLow" type="Int"><default>40</default></entry>
-<entry name="percentageCritical" type="Int"><default>20</default></entry>
-<entry name="percentageAction" type="Int"><default>10</default></entry>
-<entry name="showPowerPolicy" type="Bool"><default>true</default></entry>
-<entry name="showOutputLoad" type="Bool"><default>true</default></entry>
-<entry name="refreshInterval" type="Int"><default>5</default></entry>
-</group></kcfg>
