@@ -15,13 +15,9 @@ Basic monitoring requires a USB UPS recognised by UPower and needs no additional
 
 ## Screenshots
 
-![UPS Buddies running on battery power](Screenshots/Screenshot_20261203_143429.png)
-
-*Power Surge - Battery Mode*
-
-![UPS Buddies running on AC mains](Screenshots/Screenshot_20261202_152811.png)
-
-*Online Mode*
+| ![UPS Buddies running on battery power](Screenshots/Screenshot_20261203_143429.png) | ![UPS Buddies running on AC mains](Screenshots/Screenshot_20261202_152811.png) |
+| :---: | :---: |
+| *Power Surge - Battery Mode* | *Online Mode* |
 
 ## v1.5.4 pre-release hardware testing
 
