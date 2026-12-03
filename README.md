@@ -13,6 +13,16 @@ UPS Buddies is a KDE Plasma 6 widget by kT Apps that shows the status of one USB
 
 Basic monitoring requires a USB UPS recognised by UPower and needs no additional USB permissions. Compatible HID readings may require optional device access. KDE and UPower continue to manage system power policy and shutdown.
 
+## Screenshots
+
+![UPS Buddies running on battery power](Screenshots/Screenshot_20261203_143429.png)
+
+*Power Surge - Battery Mode*
+
+![UPS Buddies running on AC mains](Screenshots/Screenshot_20261202_152811.png)
+
+*Online Mode*
+
 ## v1.5.4 pre-release hardware testing
 
 Live testing has covered one APC Back-UPS BGM2200B-GR on Kubuntu 26.04 with Plasma 6.6.7 and Wayland. Feedback from other UPS models and Plasma 6 distributions is welcome. If you share your results, include your UPS model, distribution, Plasma version, which readings appeared, and any unexpected behaviour. Review screenshots for private information before posting.
