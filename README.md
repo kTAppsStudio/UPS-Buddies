@@ -18,6 +18,10 @@ Basic monitoring requires a USB UPS recognised by UPower and needs no additional
 | ![UPS Buddies running on battery power](Screenshots/Screenshot_20261203_143429.png) | ![UPS Buddies running on AC mains](Screenshots/Screenshot_20261202_152811.png) |
 | :---: | :---: |
 | *Power Surge - Battery Mode* | *Online Mode* |
+| ![UPS Buddies with no UPS connected](Screenshots/Screenshot_20261201_192411.png) | ![UPS Buddies showing the USB permission prompt](Screenshots/Screenshot_20261201_195349.png) |
+| *UPS not connected* | *USB permissions missing for extended telemetry* |
+| ![UPS Buddies General settings](Screenshots/Screenshot_20261203_144059.png) | ![UPS Buddies Hardware settings](Screenshots/Screenshot_20261203_144118.png) |
+| *Widget Settings - General* | *Widget Settings - Hardware* |
 
 ## v1.5.4 pre-release hardware testing
 
