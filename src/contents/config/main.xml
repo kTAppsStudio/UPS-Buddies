@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"><kcfgfile name=""/><group name="General">
+<entry name="percentageLow" type="Int"><default>40</default></entry>
+<entry name="percentageCritical" type="Int"><default>20</default></entry>
+<entry name="percentageAction" type="Int"><default>10</default></entry>
+<entry name="showPowerPolicy" type="Bool"><default>true</default></entry>
+<entry name="showOutputLoad" type="Bool"><default>true</default></entry>
+<entry name="refreshInterval" type="Int"><default>5</default></entry>
+<entry name="telemetryMode" type="Int"><default>-1</default></entry>
+<entry name="showUpsIdentity" type="Bool"><default>true</default></entry>
+<entry name="upsBrandLabel" type="String"><default></default></entry>
+<entry name="showPowerSource" type="Bool"><default>true</default></entry>
+<entry name="showBatteryStatus" type="Bool"><default>true</default></entry>
+<entry name="showCommunication" type="Bool"><default>true</default></entry>
+<entry name="showWarning" type="Bool"><default>true</default></entry>
+<entry name="showRatedOutput" type="Bool"><default>true</default></entry>
+<entry name="showInputVoltage" type="Bool"><default>true</default></entry>
+<entry name="showBatteryVoltage" type="Bool"><default>true</default></entry>
+<entry name="showEstimatedRuntime" type="Bool"><default>true</default></entry>
+<entry name="showWidgetTitle" type="Bool"><default>true</default></entry>
+<entry name="showLastRead" type="Bool"><default>true</default></entry>
+<entry name="showMonitoringSource" type="Bool"><default>true</default></entry>
+</group></kcfg>

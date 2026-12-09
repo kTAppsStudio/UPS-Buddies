@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Id": "com.ktapps.upsbuddies",
+        "Name": "UPS Buddies",
+        "Description": "UPS monitoring for KDE Plasma",
+        "Version": "1.5.19",
+        "Icon": "upsbuddies",
+        "Category": "System Information",
+        "License": "MIT",
+        "Website": "https://github.com/kTAppsStudio/UPS-Buddies",
+        "Authors": [
+            {
+                "Name": "kT Apps"
+            }
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
