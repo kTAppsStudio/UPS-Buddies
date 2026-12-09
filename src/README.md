@@ -1,6 +1,34 @@
-# UPS Buddies v1.5.19 development build
+# UPS Buddies v1.6.0
 
 UPS Buddies monitors one USB UPS on KDE Plasma 6. Basic monitoring uses UPower. Optional electrical telemetry uses standard USB HID Feature reports.
+
+## Changes in v1.6.0
+
+- First KDE Store release package for Plasma 6.6 and newer.
+- Includes basic UPower monitoring, optional USB HID readings, configurable appearance, and administrator-confirmed USB permission setup and removal.
+- Includes the bundled widget logo and MIT licence.
+
+## Changes in v1.5.24
+
+- The widget's Set up USB permissions button starts the same guided Konsole action as Add USB permissions in Hardware settings.
+
+## Changes in v1.5.23
+
+- Guided removal also recognises an older unmarked rule when it exactly matches the rule generated for the connected UPS.
+
+## Changes in v1.5.22
+
+- Restored guided Add and Remove USB permissions actions in Konsole. Both require confirmation, use administrator rights only for system changes, and protect existing rules. The Hardware tab also shows Bash alternatives.
+
+## Changes in v1.5.21
+
+- Hardware settings include offline instructions for safely removing a verified UPS Buddies USB rule.
+
+## Changes in v1.5.20
+
+- Release candidate for KDE Store validation. Uses the bundled applet logo and a theme icon in metadata-driven Plasma views.
+- Hardware settings offer unprivileged checks and a USB rule preview. Administrators apply or remove rules separately.
+- Improves failure reporting and discards late USB readings after monitoring state changes.
 
 ## Changes in v1.5.19
 

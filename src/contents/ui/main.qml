@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5
+import "usbPermissions.js" as UsbPermissions
 
 PlasmoidItem {
     id: root
@@ -20,22 +21,43 @@ PlasmoidItem {
     property int telemetryMode: Plasmoid.configuration.telemetryMode < 0 ? (Plasmoid.configuration.showOutputLoad ? 0 : 2) : Plasmoid.configuration.telemetryMode
     property string hidStatus: "checking"
     property bool knownSupported: false
-    property string lastModel: ""
     property bool showOutputLoad: telemetryMode === 1 || (telemetryMode === 0 && knownSupported)
     property bool probeEnabled: telemetryMode !== 2 && live
     property bool chargeValid: live && /^\d+(?:\.\d+)?%$/.test(fields.percentage || "") && charge >= 0 && charge <= 100
-    property string telemetryMessage: !live ? "UPS disconnected" : !hidLive ? "Checking extended telemetry…" : hidStatus === "permission_denied" ? "USB permission required" : hidStatus === "unsupported" ? "Extended telemetry unsupported" : hidStatus === "partial" ? "Some readings unavailable" : hidStatus === "available" ? "" : "Extended telemetry read failed"
-    property string setupCommand: "konsole --hold -e bash " + "'" + decodeURIComponent(Qt.resolvedUrl("../scripts/setup-usb-permissions.sh").toString().replace(/^file:\/\//, "")).replace(/'/g, "'\\''") + "' install"
-    function setupPermissions() { setupRunner.disconnectSource(setupCommand); setupRunner.connectSource(setupCommand) }
-    P5.DataSource { id: setupRunner; engine: "executable"; connectedSources: []; onNewData: function(sourceName, data) { disconnectSource(sourceName); root.refreshHid() } }
-    onProbeEnabledChanged: { if (!probeEnabled) { telemetry = ({}); hidLast = 0 } }
+    property string telemetryMessage: !live ? "UPS disconnected" : !hidLive ? "Checking extended telemetry…" : hidStatus === "permission_denied" ? "USB permission required" : hidStatus === "dependency_missing" ? "Extended telemetry requires Python 3" : hidStatus === "unsupported" ? "Extended telemetry unsupported" : hidStatus === "partial" ? "Some readings unavailable" : hidStatus === "available" ? "" : "Extended telemetry read failed"
+    property int hidGeneration: 0
+    property int pendingHidGeneration: 0
+    property string upsIdentity: ""
+    property string upowerError: ""
+    property bool usbSetupBusy: false
+    property bool usbSetupFailed: false
+
+    P5.DataSource {
+        id: usbSetupRunner
+        engine: "executable"
+        connectedSources: []
+        onNewData: function(sourceName, data) {
+            disconnectSource(sourceName)
+            root.usbSetupBusy = false
+            root.usbSetupFailed = data["exit code"] !== 0
+            root.refreshHid()
+        }
+    }
+
+    onProbeEnabledChanged: {
+        if (!probeEnabled) {
+            hidGeneration += 1
+            telemetry = ({})
+            hidLast = 0
+        }
+    }
     property bool showPowerPolicy: Plasmoid.configuration.showPowerPolicy
     property int visualLow: Plasmoid.configuration.percentageLow
     property int visualCritical: Plasmoid.configuration.percentageCritical
     property int visualAction: Plasmoid.configuration.percentageAction
     property bool validThresholds: visualAction > 0 && visualAction < visualCritical && visualCritical < visualLow && visualLow <= 100
     property bool upowerBusy: false
-    property bool stale: lastSuccess > 0 && nowMs - lastSuccess >= staleTimeout
+    property bool stale: connected && lastSuccess > 0 && nowMs - lastSuccess >= staleTimeout
     property bool live: connected && !stale
     property string lastRead: "—"
     property string command: "LC_ALL=C timeout -k 1s 4s upower -d && printf '\\n---POLICY---\\n' && (cat /etc/UPower/UPower.conf 2>/dev/null || true)"
@@ -60,6 +82,7 @@ PlasmoidItem {
     function refreshHid() {
         if (hidBusy || !probeEnabled) return
         hidBusy = true
+        pendingHidGeneration = hidGeneration
         hidRunner.disconnectSource(hidCommand)
         hidRunner.connectSource(hidCommand)
     }
@@ -112,10 +135,17 @@ PlasmoidItem {
             let m = line.match(/^\s*([A-Za-z]+)\s*=\s*([^#;]+?)\s*$/)
             if (m) p[m[1]] = m[2]
         }
-        if (ups && data.model && data.model !== lastModel) {
-            knownSupported = false; hidLast = 0; telemetry = ({}); lastModel = data.model
+        const identity = ups && data.present !== "no" ? ups.trim().split(/\s+/)[0] : ""
+        if (identity !== upsIdentity) {
+            upsIdentity = identity
+            hidGeneration += 1
+            knownSupported = false
+            hidLast = 0
+            telemetry = ({})
         }
-        fields = data; policy = p; connected = !!ups && data.present !== "no"
+        fields = data
+        policy = p
+        connected = identity !== ""
         if (connected) {
             lastSuccess = Date.now()
             nowMs = lastSuccess
@@ -129,8 +159,14 @@ PlasmoidItem {
         onNewData: function(sourceName, data) {
             disconnectSource(sourceName)
             root.upowerBusy = false
-            if (data["exit code"] === 0) root.parse(data.stdout || "")
-            else { root.connected = false; root.fields = ({}) }
+            const code = data["exit code"]
+            root.upowerError = code === 127 ? "UPower or timeout unavailable" : code === 0 ? "" : "UPower read failed"
+            if (code === 0) root.parse(data.stdout || "")
+            else {
+                root.connected = false
+                root.fields = ({})
+                root.policy = ({})
+            }
         }
     }
     P5.DataSource {
@@ -140,13 +176,35 @@ PlasmoidItem {
         onNewData: function(sourceName, data) {
             disconnectSource(sourceName)
             root.hidBusy = false
-            try {
-                root.telemetry = data["exit code"] === 0 ? JSON.parse(data.stdout || "{}") : ({status: "read_failed"})
-            } catch (e) { root.telemetry = ({status: "read_failed"}) }
-            if (!root.probeEnabled) { root.telemetry = ({}); return }
-            root.hidStatus = root.telemetry.status || "read_failed"
+            if (!root.probeEnabled || root.pendingHidGeneration !== root.hidGeneration) {
+                root.refreshHid()
+                return
+            }
+            const code = data["exit code"]
+            let result = {status: code === 127 ? "dependency_missing" : "read_failed"}
+            if (code === 0) {
+                try {
+                    const parsed = JSON.parse(data.stdout || "{}")
+                    if (parsed && ["available", "partial", "unsupported", "permission_denied",
+                                   "read_failed", "disconnected"].includes(parsed.status)) {
+                        result = {status: parsed.status}
+                        if (parsed.status === "available" || parsed.status === "partial") {
+                            for (const key of ["load", "rated", "input", "battery", "runtime"]) {
+                                if (typeof parsed[key] === "number" && isFinite(parsed[key])) {
+                                    result[key] = parsed[key]
+                                }
+                            }
+                            if (Object.keys(result).length === 1) result.status = "read_failed"
+                        }
+                    }
+                } catch (e) {
+                    // Keep the read_failed result for malformed helper output.
+                }
+            }
+            root.telemetry = result
+            root.hidStatus = result.status
             if (root.hidStatus === "unsupported") root.knownSupported = false
-            else if (["available", "partial", "permission_denied"].indexOf(root.hidStatus) >= 0) root.knownSupported = true
+            else if (["available", "partial", "permission_denied", "dependency_missing"].includes(root.hidStatus)) root.knownSupported = true
             root.hidLast = Date.now()
             root.nowMs = root.hidLast
         }
@@ -228,7 +286,7 @@ PlasmoidItem {
                 model: [
                     ["Power source", root.powerSource, root.powerSource === "AC mains" ? root.goodColor : root.powerSource === "Battery" ? root.cautionColor : root.normalColor, Plasmoid.configuration.showPowerSource],
                     ["Battery status", root.live ? root.pretty(root.fields.state) : "—", root.normalColor, Plasmoid.configuration.showBatteryStatus],
-                    ["Communication", root.stale ? "Stale data" : root.live ? "Connected" : "Disconnected", root.stale ? root.cautionColor : root.live ? root.goodColor : root.badColor, Plasmoid.configuration.showCommunication],
+                    ["Communication", root.stale ? "Stale data" : root.live ? "Connected" : root.upowerError || "Disconnected", root.stale ? root.cautionColor : root.live ? root.goodColor : root.badColor, Plasmoid.configuration.showCommunication],
                     ["Warning", root.live ? root.pretty(root.fields["warning-level"]) : "—", root.warningColor, Plasmoid.configuration.showWarning]
                 ]
                 delegate: RowLayout {
@@ -283,8 +341,26 @@ PlasmoidItem {
                 Rectangle {
                     visible: root.live && root.hidLive && root.hidStatus === "permission_denied"
                     Layout.fillWidth: true; Layout.preferredHeight: 32; radius: 4; color: "#424850"
+                    opacity: root.usbSetupBusy ? 0.65 : 1
                     Text { anchors.centerIn: parent; text: "Set up USB permissions"; color: root.normalColor }
-                    MouseArea { anchors.fill: parent; onClicked: root.setupPermissions() }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !root.usbSetupBusy
+                        onClicked: {
+                            root.usbSetupBusy = true
+                            root.usbSetupFailed = false
+                            const script = Qt.resolvedUrl("../scripts/setup-usb-permissions.sh")
+                            usbSetupRunner.connectSource(UsbPermissions.launchCommand(script, "add"))
+                        }
+                    }
+                }
+                Text {
+                    visible: root.hidLive && root.hidStatus === "permission_denied" && root.usbSetupFailed
+                    Layout.fillWidth: true
+                    text: "USB setup did not complete. Check Konsole or the Hardware settings."
+                    color: root.cautionColor
+                    font.pointSize: 9
+                    wrapMode: Text.WordWrap
                 }
             }
             ColumnLayout {

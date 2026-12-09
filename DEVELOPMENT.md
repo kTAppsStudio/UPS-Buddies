@@ -88,3 +88,24 @@ Reboot manually when ready, then reinstall a known working package if needed. Th
 Proposed public compatibility statement
 
 > UPS Buddies supports basic monitoring of USB-connected UPS devices recognised by Linux UPower. Extended electrical telemetry is automatically discovered when compatible standard USB HID measurements are available.
+
+
+## Release preparation after v1.5.19
+
+Version 1.5.20 is a local release candidate. Version 1.6.0 and publication require owner approval. Build with `scripts/build-release.sh`. The output directory is `dist/`. Use the same validated package and SHA-256 checksum for GitHub and KDE Store distribution. The build archive includes only the explicitly listed runtime files and the MIT licence.
+
+- Metadata uses the project GitHub URL, the System Information category, and a conservative Plasma 6.6 minimum. Plasma 6.6.7 is the owner-tested environment for earlier builds. The minimum does not imply tests on every Plasma 6.6 installation.
+- The supplied PNG is bundled byte-for-byte, including its transparency. The footer and runtime applet icon use package-relative paths. KDE's metadata icon is an icon-theme name and the About view reads that metadata directly. The standard battery icon provides a portable fallback for About and the widget browser. Store artwork uses the supplied logo without changing the icon theme.
+- v1.5.19 could pass unprivileged script output to an elevated write and overwrite or remove any existing file at its fixed rule path. The candidate runs discovery and rule preview unprivileged and gives the administrator separate, deliberate control of rule changes. The legacy root rule is retained for historical reference and excluded by the package allowlist.
+- The UI invalidates pending HID results when monitoring is disabled or the UPower identity changes. Dependency and basic read errors are surfaced separately from a normal disconnect. Hardware setup keeps a single check in flight and reports time-outs. No design or power-policy behavior was added.
+
+See [the manual acceptance checklist](marketplace/ACCEPTANCE.md) and [the marketplace assets](marketplace/README.md).
+
+
+### Guided USB permissions in v1.5.22
+
+The owner restored Add and Remove in Konsole without a separately installed helper. The widget invokes these actions only on explicit request. The script shows the scoped rule and requests confirmation before sudo. It validates the rule format, stages it in the root-controlled udev directory and uses a hard link to publish it without replacing an existing rule. Removal requires the UPS Buddies marker and exact rule syntax on a regular root-controlled file, then rechecks the reviewed contents after authentication. Unmarked rules from older builds require manual review. Manual alternatives remain in the Hardware tab and Quick Install guide.
+
+### v1.6.0 release preparation
+
+Built `dist/ups-buddies-v1.6.0.plasmoid` after the owner approved the version. The package uses the validated v1.5.24 runtime payload. See the [acceptance record](marketplace/ACCEPTANCE.md) for completed validation and remaining checks. Store listing artwork and publication are managed separately from the package.

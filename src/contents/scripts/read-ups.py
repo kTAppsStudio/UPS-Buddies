@@ -57,12 +57,20 @@ def discover():
     interface=next((p for p in ups[0].parents if (p/'bInterfaceNumber').exists()),None)
     if interface is None: return None,{},'unsupported'
     matches=[]
+    descriptor_failed = False
     for raw in Path('/sys/class/hidraw').glob('hidraw*'):
         device=(raw/'device').resolve()
         if interface not in device.parents: continue
-        caps=capabilities((device/'report_descriptor').read_bytes())
+        try:
+            caps=capabilities((device/'report_descriptor').read_bytes())
+        except (OSError, ValueError, IndexError):
+            descriptor_failed = True
+            continue
         if caps: matches.append((raw,caps))
-    if len(matches)!=1: return None,{},'unsupported' if not matches else 'read_failed'
+    if not matches:
+        return None, {}, 'read_failed' if descriptor_failed else 'unsupported'
+    if len(matches) != 1:
+        return None, {}, 'read_failed'
     return matches[0][0],matches[0][1],'available'
 
 def decode_measurement(key, field, buf, received):
@@ -107,6 +115,8 @@ def main():
     n=len(result)-1; return dict(result,status='available' if n==len(caps) and n>0 else 'partial' if n else 'read_failed')
 
 if __name__=='__main__':
+    if os.geteuid() == 0:
+        sys.exit('Run the UPS helper as your regular desktop user.')
     try:
         result=main()
         if result is not None:

@@ -15,16 +15,34 @@ Basic monitoring requires a USB UPS recognised by UPower and needs no additional
 
 ## Screenshots
 
-| ![UPS Buddies running on battery power](Screenshots/Screenshot_20261203_143429.png) | ![UPS Buddies running on AC mains](Screenshots/Screenshot_20261202_152811.png) |
+These v1.6.0 previews use simulated UPower and USB HID readings.
+
+| ![UPS Buddies running on battery power](Screenshots/Simulated/on-battery.png) | ![UPS Buddies showing extended telemetry on AC mains](Screenshots/Simulated/extended-telemetry.png) |
 | :---: | :---: |
-| *Power Surge - Battery Mode* | *Online Mode* |
-| ![UPS Buddies with no UPS connected](Screenshots/Screenshot_20261201_192411.png) | ![UPS Buddies showing the USB permission prompt](Screenshots/Screenshot_20261201_195349.png) |
-| *UPS not connected* | *USB permissions missing for extended telemetry* |
-| ![UPS Buddies General settings](Screenshots/Screenshot_20261203_144059.png) | ![UPS Buddies Hardware settings](Screenshots/Screenshot_20261203_144118.png) |
-| *Widget Settings - General* | *Widget Settings - Hardware* |
+| *Running on battery* | *Online with extended telemetry* |
+| ![UPS Buddies with no UPS connected](Screenshots/Simulated/ups-disconnected.png) | ![UPS Buddies showing the USB permission prompt](Screenshots/Simulated/usb-permission-required.png) |
+| *UPS not connected* | *USB permission required* |
 
-## v1.5.4 pre-release hardware testing
+| ![UPS Buddies General settings](Screenshots/Simulated/settings-general.png) | ![UPS Buddies Appearance settings](Screenshots/Simulated/settings-appearance.png) | ![UPS Buddies Hardware settings](Screenshots/Simulated/settings-hardware.png) |
+| :---: | :---: | :---: |
+| *General* | *Appearance* | *Hardware* |
 
-Live testing has covered one APC Back-UPS BGM2200B-GR on Kubuntu 26.04 with Plasma 6.6.7 and Wayland. Feedback from other UPS models and Plasma 6 distributions is welcome. If you share your results, include your UPS model, distribution, Plasma version, which readings appeared, and any unexpected behaviour. Review screenshots for private information before posting.
+## Supported platforms and hardware
 
-[Quick install guide](UPS-Buddies-Quick-Install.md) · [v1.5.4 technical notes](UPS-Buddies-v1.5.4-README.md) · [kT Apps](https://ktapps.app/)
+Version 1.6.0 targets Linux with KDE Plasma 6.6 or newer. The owner tested earlier builds with an APC Back-UPS BGM2200B-GR on Kubuntu 26.04, Plasma 6.6.7 on Wayland, and UPower 1.91.1. Support for other models depends on UPower detection and the standard HID measurements the UPS exposes.
+
+Basic monitoring requires UPower, Plasma5Support, and GNU `timeout`. Python 3 is needed for extended readings. Bash is required to preview an optional USB rule. No separate UPS monitoring daemon or administrator access is needed for basic monitoring.
+
+## Install and troubleshoot
+
+Install **UPS Buddies** through **Get New Widgets** in Plasma, or install the `.plasmoid` package through **Install Widget From Local File**. [UPS Buddies on the KDE Store](https://store.kde.org/p/2383824/)
+
+The [Quick Install guide](UPS-Buddies-Quick-Install.md) covers installation and upgrades, dependency checks, optional USB permission setup and removal, troubleshooting, uninstallation, and recovery if Plasma fails to start.
+
+## Known limitations
+
+- Supports one local USB UPS. Optional readings vary with hardware, and wattage is estimated from load and rated output.
+- The desktop widget expands for additional rows. Use desktop edit mode to shrink the outer widget after hiding rows.
+- The bundled logo appears on the running applet and in its footer. Plasma's metadata-driven About tab and Add Widgets list use the standard battery icon.
+
+[Report an issue](https://github.com/kTAppsStudio/UPS-Buddies/issues) · [MIT licence](LICENSE) · [Development and release notes](DEVELOPMENT.md)
