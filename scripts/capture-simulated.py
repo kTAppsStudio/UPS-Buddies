@@ -27,6 +27,7 @@ SCENARIOS = {
     "ups-connected": ("UPS connected · basic monitoring", 100, "fully-charged", "none", "unsupported", 2, {}),
     "usb-permission-required": ("USB permission required", 100, "fully-charged", "none", "permission_denied", 0, {}),
     "extended-telemetry": ("Extended telemetry", 100, "fully-charged", "none", "available", 0, DEMO),
+    "nut-telemetry": ("NUT telemetry", 100, "charging", "none", "available", 0, DEMO),
     "on-battery": ("Mains interruption · running on battery", 78, "discharging", "discharging", "available", 0,
                    dict(DEMO, input=0, battery=2510, runtime=1460)),
     "battery-charging": ("Battery charging", 62, "charging", "none", "available", 0,
@@ -50,6 +51,7 @@ QtObject {
     function connectSource(source) {
         const output = source.includes("upower -d") ? previewFixture.upower
                      : source.includes("upower -e") ? previewFixture.upowerDevices
+                     : source.includes("upsc ") && !source.startsWith("bash -c ") ? previewFixture.nut
                      : source.startsWith("bash -c ") && source.includes("type -P upsc") ? ""
                      : source.endsWith(" check") ? previewFixture.check : previewFixture.hid
         Qt.callLater(() => newData(source, {"exit code": 0, stdout: output, stderr: ""}))
@@ -89,6 +91,13 @@ def make_fixture(scenario):
         ),
         "upowerDevices": "/org/freedesktop/UPower/devices/ups_simulated\n" if device else "",
         "hid": json.dumps(dict(values, status=status)),
+        "nut": (
+            "device.mfr: Demo Power\ndevice.model: USB UPS\nups.status: OL CHRG\n"
+            f"battery.charge: {percentage}\nups.load: {DEMO['load']}\n"
+            f"ups.realpower.nominal: {DEMO['rated']}\nups.realpower: 184\n"
+            f"input.voltage: {DEMO['input']}\nbattery.voltage: {DEMO['battery'] / 100}\n"
+            f"battery.runtime: {DEMO['runtime']}\n"
+        ),
         "check": "USB permission required.",
     }
 
@@ -174,19 +183,24 @@ def save_image(view, path, title):
     print(path)
 
 
-def capture_widget(preview, path, scenario, defaults):
+def capture_widget(preview, path, scenario, defaults, *, nut=False):
     label, percentage, state, _, status, mode, _ = scenario
-    view = open_view(preview / "main.qml", make_fixture(scenario),
-                     dict(defaults, telemetryMode=mode), 320, 700)
+    config = dict(defaults, telemetryMode=mode)
+    if nut:
+        config.update(monitoringProvider=1, nutDevice="demo-ups")
+    view = open_view(preview / "main.qml", make_fixture(scenario), config, 320, 700)
     item = view.rootObject()
     deadline = time.monotonic() + 3
     while time.monotonic() < deadline:
         fields = item.property("fields").toVariant()
-        expected_upower = (not item.property("live") if percentage is None else
+        expected_reading = (not item.property("live") if percentage is None else
                            item.property("live") and fields.get("state") == state
                            and item.property("charge") == percentage)
-        expected_hid = percentage is None or mode == 2 or item.property("hidStatus") == status
-        if expected_upower and expected_hid and not item.property("upowerBusy"):
+        expected_provider = (
+            item.property("monitoringSource") == "NUT" and item.property("realPowerValid")
+            if nut else percentage is None or mode == 2 or item.property("hidStatus") == status
+        )
+        if expected_reading and expected_provider and not item.property("upowerBusy"):
             break
         wait(20)
     else:
@@ -229,7 +243,7 @@ def main():
         for scene in scenes:
             path = args.output.resolve() / f"{scene}.png"
             if scene in SCENARIOS:
-                capture_widget(preview, path, SCENARIOS[scene], defaults)
+                capture_widget(preview, path, SCENARIOS[scene], defaults, nut=scene == "nut-telemetry")
             else:
                 capture_settings(preview, path, SETTINGS[scene], defaults)
     app.quit()
