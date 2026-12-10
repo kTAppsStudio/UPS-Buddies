@@ -31,7 +31,7 @@ These previews use simulated data. The Hardware settings preview shows NUT setup
 
 ## Supported platforms and hardware
 
-Version 1.6.1 targets Linux with KDE Plasma 6.6 or newer. The owner tested earlier builds with an APC Back-UPS BGM2200B-GR on Kubuntu 26.04, Plasma 6.6.7 on Wayland, and UPower 1.91.1. USB compatibility depends on UPower detection and the standard HID measurements the UPS exposes. In NUT mode, compatibility and available readings depend on the NUT server and its UPS driver.
+Version 1.6.1 targets Linux with KDE Plasma 6.6 or newer. USB compatibility depends on UPower detection and the standard HID measurements the UPS exposes. In NUT mode, compatibility and available readings depend on the NUT server and its UPS driver.
 
 Basic USB monitoring requires UPower, Plasma5Support, and GNU `timeout`. Python 3 is needed for extended readings. Bash is required to preview an optional USB rule. Basic USB monitoring needs no separate UPS daemon or administrator access.
 
@@ -47,6 +47,7 @@ The [Quick Install guide](UPS-Buddies-Quick-Install.md) covers installation and 
 
 ## Known limitations
 
+- NUT mode uses the connection security settings supported by your installed `upsc` version. Configure any credentials, TLS certificates, and certificate verification in the NUT client. Use a trusted LAN or VPN for remote monitoring. [NUT client configuration](https://networkupstools.org/docs/man/nutauth.conf.html)
 - Optional readings vary with hardware. NUT displays reported real power when available. Otherwise, wattage is estimated from load and rated output.
 - The desktop widget expands for additional rows. Use desktop edit mode to shrink the outer widget after hiding rows.
 - The bundled logo appears on the running applet and in its footer. Plasma's metadata-driven About tab and Add Widgets list use the standard battery icon.
