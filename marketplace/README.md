@@ -10,20 +10,25 @@
 
 ## Short description
 
-Monitor a USB UPS from your KDE Plasma desktop, with battery status, power source, and optional electrical readings.
+Monitor one UPS from your KDE Plasma desktop through UPower/USB or a local or remote NUT server.
 
 ## Detailed description
 
-UPS Buddies shows charge, power source, battery state, communication status, and warnings for a USB UPS recognised by Linux UPower. Optional USB HID telemetry adds load percentage, rated output, input and battery voltages, and estimated runtime when the connected hardware exposes compatible standard measurements. When load and rated power are both available, the widget estimates power use.
+UPS Buddies shows charge, power source, battery state, communication status, and warnings for one UPS per widget. UPower / USB is the default provider. Optional USB HID telemetry adds load percentage, rated output, input and battery voltages, and estimated runtime when the connected hardware exposes compatible standard measurements. The optional NUT provider reads an existing local or remote server through `upsc` and displays reported real power when available. It can estimate wattage from load and rated output when both are available.
 
-Use Appearance settings to choose which details are shown. The widget reports UPower policy information and leaves system power management and shutdown to KDE and UPower. Basic monitoring uses your normal desktop account. An administrator can enable optional access to compatible USB interfaces after reviewing a device-specific rule.
+Use Appearance settings to choose which details are shown. In USB mode, the widget can show UPower policy information. The widget monitors UPS status and leaves shutdown management to the system. Basic monitoring uses your normal desktop account. An administrator can enable optional access to compatible USB interfaces after reviewing a device-specific rule.
 
 ## Installation requirements and limitations
 
-- KDE Plasma 6.6 or newer, UPower, Plasma5Support, and GNU coreutils.
-- Python 3 for electrical readings. Bash for permission checks and rule preview. Konsole, sudo and udev for guided changes to optional USB permissions.
-- One local USB-connected UPS. Additional electrical readings vary by model and firmware. Earlier versions were tested on the APC Back-UPS BGM2200B-GR under Kubuntu 26.04 and Plasma 6.6.7 on Wayland.
-- The desktop widget may require manual height reduction after hiding rows. Estimated watts are calculated from load and rated output.
+- KDE Plasma 6.6 or newer, Plasma5Support, and GNU coreutils.
+- **UPower / USB** requires UPower. Optional USB HID readings require Python 3. Guided USB permission setup uses Bash, Konsole, sudo, and udev.
+- **NUT** requires the optional `upsc` client and an existing NUT server. Use a trusted LAN or VPN for remote monitoring. The Hardware tab offers guided client installation on supported APT systems.
+- A local NUT driver can claim the USB interface from UPower when both use the same UPS. Readings vary by model and provider. See the [NUT user guide](https://github.com/kTAppsStudio/UPS-Buddies/blob/HEAD/UPS-Buddies-NUT-Guide.md).
+- The desktop widget may require manual height reduction after hiding rows.
+
+## v1.6.1 release notes
+
+Added optional read-only monitoring through local and remote NUT servers, with UPS discovery and connection testing in Hardware. UPower / USB remains the default. Hardware also warns when UPower detects no UPS and the local NUT server responds. The footer now labels the active monitoring source.
 
 ## v1.6.0 release notes
 
@@ -38,7 +43,7 @@ The [approved product logo](ups-buddies-logo.png) is available for the listing. 
 | Mains operation with telemetry | [Online mode](screenshots/online.png) | Current footer, logo and layout |
 | Battery operation | [Battery mode](screenshots/battery.png) | Current footer and power-policy layout |
 | Appearance controls | [General settings](screenshots/general.png) | New Appearance tab and visibility controls |
-| Hardware settings | [Hardware settings](screenshots/hardware.png) | Permission check and preview workflow has changed |
+| Hardware settings | [Hardware settings](screenshots/hardware.png) | Provider selection, NUT setup, and USB permission controls |
 
 Capture actual hardware output and remove personal information before uploading.
 

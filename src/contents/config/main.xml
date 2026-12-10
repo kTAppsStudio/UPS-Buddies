@@ -6,6 +6,10 @@
 <entry name="showPowerPolicy" type="Bool"><default>true</default></entry>
 <entry name="showOutputLoad" type="Bool"><default>true</default></entry>
 <entry name="refreshInterval" type="Int"><default>5</default></entry>
+<entry name="monitoringProvider" type="Int"><default>0</default></entry>
+<entry name="nutHost" type="String"><default>localhost</default></entry>
+<entry name="nutPort" type="Int"><default>3493</default></entry>
+<entry name="nutDevice" type="String"><default></default></entry>
 <entry name="telemetryMode" type="Int"><default>-1</default></entry>
 <entry name="showUpsIdentity" type="Bool"><default>true</default></entry>
 <entry name="upsBrandLabel" type="String"><default></default></entry>

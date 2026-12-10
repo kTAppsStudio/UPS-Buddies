@@ -57,7 +57,7 @@ ColumnLayout {
         VisibilityRow { id: estimatedRuntime; label: "Estimated runtime" }
         VisibilityRow { id: widgetTitle; label: "UPS Buddies"; alternate: true }
         VisibilityRow { id: lastRead; label: "Last read" }
-        VisibilityRow { id: monitoringSource; label: "Monitoring source (UPower + USB HID)"; alternate: true }
+        VisibilityRow { id: monitoringSource; label: "Monitoring source (UPower + USB HID or NUT)"; alternate: true }
     }
     Item { Layout.fillHeight: true }
 

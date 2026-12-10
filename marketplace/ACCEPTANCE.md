@@ -19,3 +19,9 @@ The owner installed the candidate through Plasma's local-file installer on a sep
 The owner reported successful guided USB permission testing in the tester account and approved moving to v1.6.0 after the v1.5.24 workflow change. The release package contains byte-for-byte identical runtime files to v1.5.24. All 15 automated tests passed. The package checksum, offscreen QML loading, clean install, upgrade from v1.5.24, and removal through KPackage passed in an isolated data directory. Final desktop and Store delivery checks remain to be performed on the release artifact.
 
 The tester account showed v1.6.0 in About and the older permission-button label in the widget. The release archive and the copy supplied to the tester both contain the updated **Set up USB permissions** button and its Konsole action. Recheck the button after restarting the tester account's Plasma shell. The installed QML in that account has not been inspected.
+
+## v1.6.1 release package
+
+- Verified clean installation, upgrade from v1.6.0, removal, and reinstallation of v1.6.0 using KPackage in an isolated data directory. The v1.6.1 archive and checksum passed verification.
+- On the owner's Kubuntu 26.04 system with an APC Back-UPS BGM2200B-GR and NUT 2.8.4, the owner confirmed live readings through localhost, the Hardware warning, a successful return to UPower / USB after stopping NUT and reconnecting the USB data cable, and normal widget operation after logout and login.
+- Remote targeting and poll recovery were exercised with simulated responses. Live remote NUT and v1.6.1 delivery through **Get New Widgets** remain open.

@@ -49,6 +49,8 @@ QtObject {
     signal newData(string sourceName, var data)
     function connectSource(source) {
         const output = source.includes("upower -d") ? previewFixture.upower
+                     : source.includes("upower -e") ? previewFixture.upowerDevices
+                     : source.startsWith("bash -c ") && source.includes("type -P upsc") ? ""
                      : source.endsWith(" check") ? previewFixture.check : previewFixture.hid
         Qt.callLater(() => newData(source, {"exit code": 0, stdout: output, stderr: ""}))
     }
@@ -85,6 +87,7 @@ def make_fixture(scenario):
             "---POLICY---\nUsePercentageForPolicy=true\nPercentageLow=40\n"
             "PercentageCritical=20\nPercentageAction=10\n"
         ),
+        "upowerDevices": "/org/freedesktop/UPower/devices/ups_simulated\n" if device else "",
         "hid": json.dumps(dict(values, status=status)),
         "check": "USB permission required.",
     }
@@ -97,11 +100,16 @@ def prepare_preview(directory):
     mock = view / "PreviewDataSource"
     mock.mkdir()
     (mock / "DataSource.qml").write_text(DATA_SOURCE)
-    hardware = view / "configHardware.qml"
-    hardware_source = hardware.read_text()
-    if PLASMA_IMPORT not in hardware_source:
-        raise RuntimeError("Hardware settings preview adapter needs updating")
-    hardware.write_text(hardware_source.replace(PLASMA_IMPORT, 'import "PreviewDataSource" as P5'))
+    for filename in ("configHardware.qml", "NutSettings.qml"):
+        path = view / filename
+        source = path.read_text()
+        if PLASMA_IMPORT not in source:
+            raise RuntimeError(f"Settings preview adapter needs updating: {filename}")
+        source = source.replace(PLASMA_IMPORT, 'import "PreviewDataSource" as P5')
+        if filename == "configHardware.qml":
+            # Keep the full provider name visible in the offscreen Fusion style.
+            source = source.replace("id: provider", "id: provider\n        implicitContentWidthPolicy: QQC2.ComboBox.WidestText")
+        path.write_text(source)
 
     path = view / "main.qml"
     original = path.read_text()
@@ -189,6 +197,8 @@ def capture_widget(preview, path, scenario, defaults):
 
 
 def capture_settings(preview, path, page, defaults):
+    if page == "Hardware":
+        defaults = dict(defaults, monitoringProvider=1, nutDevice="demo-ups")
     view = open_view(preview / f"config{page}.qml",
                      make_fixture(SCENARIOS["usb-permission-required"]), defaults, 520, 600)
     item = view.rootObject()

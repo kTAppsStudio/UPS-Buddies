@@ -1,6 +1,6 @@
 # UPS Buddies quick install
 
-UPS Buddies monitors one USB-connected UPS on KDE Plasma. Version 1.6.0 requires Plasma 6.6 or newer. The owner previously tested on Plasma 6.6.7 with Wayland, Kubuntu 26.04, UPower 1.91.1, and an APC Back-UPS BGM2200B-GR. Other UPS models can provide basic readings if UPower recognises them.
+UPS Buddies monitors one UPS per widget on KDE Plasma through UPower/USB or an existing NUT server. Version 1.6.1 requires Plasma 6.6 or newer. The owner previously tested on Plasma 6.6.7 with Wayland, Kubuntu 26.04, UPower 1.91.1, and an APC Back-UPS BGM2200B-GR. Other UPS models can provide basic readings if UPower recognises them.
 
 ## Install from KDE Store
 
@@ -11,16 +11,29 @@ Enter **Desktop Edit Mode → Add Widgets → Get New Widgets → Download New P
 In **Add Widgets → Get New Widgets → Install Widget From Local File**, select the downloaded `.plasmoid`. When upgrading, accept replacement if offered. If the graphical installer cannot replace the package, use the commands below with your actual download path, as your desktop user. If an open widget still shows the previous version, save your work and log out and back in.
 
 ```bash
-kpackagetool6 --type Plasma/Applet --install /path/to/ups-buddies-v1.6.0.plasmoid
+kpackagetool6 --type Plasma/Applet --install /path/to/ups-buddies-v1.6.1.plasmoid
 # For an existing installation, use --upgrade instead.
 ```
 
 ## Dependencies and troubleshooting
 
-- Basic monitoring needs Plasma 6.6, the desktop's Qt Quick and Plasma5Support runtime, UPower, and GNU `timeout` from coreutils. On Kubuntu 26.04, check with `dpkg -s upower coreutils qml6-module-org-kde-plasma-plasma5support` and install missing packages using your package manager.
+- Basic USB monitoring needs Plasma 6.6, the desktop's Qt Quick and Plasma5Support runtime, UPower, and GNU `timeout` from coreutils. On Kubuntu 26.04, check with `dpkg -s upower coreutils qml6-module-org-kde-plasma-plasma5support` and install missing packages using your package manager.
 - Connect the UPS using its USB data cable. Run `upower -e` to check for a device path containing `/ups_`. If UPower fails to start or lists no UPS, check its service and the USB connection first.
-- Extended readings additionally need Python 3 and Linux sysfs/hidraw. Hardware permission checking and rule preview also use Bash. In the **Hardware** tab, choose **Check USB permissions** to distinguish unavailable hardware, denied access, and read errors. If extended data is unsupported, the widget can still show basic UPower readings.
+- Extended USB readings additionally need Python 3 and Linux sysfs/hidraw. Hardware permission checking and rule preview also use Bash. In the **Hardware** tab, choose **Check USB permissions** to distinguish unavailable hardware, denied access, and read errors. If extended data is unsupported, the widget can still show basic UPower readings.
 - Plasma's About tab and Add Widgets list use a standard battery icon. The running widget, including the footer, uses the bundled logo throughout ordinary installation. Theme registration is unnecessary.
+
+## Optional NUT monitoring
+
+See the [NUT user guide](UPS-Buddies-NUT-Guide.md) for local server setup, start and stop commands, and switching between NUT and UPower / USB.
+
+1. Open **Configure UPS Buddies → Hardware** and select **Network UPS Tools (NUT)**.
+2. If the NUT client is missing, use **Install NUT client…** where available. Konsole runs the interactive package installation. Review the proposed changes, then close Konsole when done so the widget can check again. On Debian or Ubuntu, the manual command is `sudo apt install nut-client`. On other distributions, install the package that provides `upsc`.
+3. Enter the server address and port (default `localhost:3493`). For remote monitoring, use a trusted LAN or VPN. You need a NUT server already configured for your UPS.
+4. Choose **Discover UPS devices** and select a device, or enter its NUT name. Choose **Test connection**, then apply your settings.
+
+NUT monitoring is read-only. Configure connection security in your NUT client and shutdown policy in the system that manages the UPS. If the connection fails, run `upsc -l hostname:3493` as your desktop user to check whether the server is reachable.
+
+When returning to **UPower / USB** on a computer where NUT uses the same UPS, stop the local NUT driver and reconnect only the USB data cable if UPower still cannot see the UPS. The Hardware tab warns if UPower detects no UPS and the local NUT server responds on port 3493. See [Switch from NUT to UPower + USB](UPS-Buddies-NUT-Guide.md#switch-from-nut-to-upower--usb) for the full procedure.
 
 ## Optional USB permissions
 

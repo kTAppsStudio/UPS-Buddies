@@ -1,6 +1,13 @@
-# UPS Buddies v1.6.0
+# UPS Buddies v1.6.1
 
-UPS Buddies monitors one USB UPS on KDE Plasma 6. Basic monitoring uses UPower. Optional electrical telemetry uses standard USB HID Feature reports.
+UPS Buddies monitors one UPS per widget on KDE Plasma 6. The default provider uses UPower with optional standard USB HID telemetry. The optional NUT provider reads an existing local or remote server through the installed `upsc` client.
+
+## Changes in v1.6.1
+
+- Added read-only NUT monitoring, UPS discovery, and a connection test under **Hardware**.
+- Added a guided `upsc` package install on supported APT systems and manual instructions.
+- Added a Hardware warning when UPower detects no UPS and the local NUT server responds on port 3493.
+- The widget footer identifies the active monitoring source. See the [NUT user guide](../UPS-Buddies-NUT-Guide.md) for setup and provider switching.
 
 ## Changes in v1.6.0
 

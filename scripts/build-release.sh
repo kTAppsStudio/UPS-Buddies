@@ -32,7 +32,7 @@ runtime_files=(
     metadata.json
     contents/config/{config.qml,main.xml}
     contents/ui/{main.qml,configGeneral.qml,configAppearance.qml,configHardware.qml}
-    contents/ui/usbPermissions.js
+    contents/ui/{usbPermissions.js,nut.js,NutSettings.qml}
     contents/scripts/{read-ups.py,setup-usb-permissions.sh}
     contents/icons/ups-buddies.png
 )

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5
 import "usbPermissions.js" as UsbPermissions
+import "nut.js" as Nut
 
 PlasmoidItem {
     id: root
@@ -22,9 +23,20 @@ PlasmoidItem {
     property string hidStatus: "checking"
     property bool knownSupported: false
     property bool showOutputLoad: telemetryMode === 1 || (telemetryMode === 0 && knownSupported)
-    property bool probeEnabled: telemetryMode !== 2 && live
+    property bool probeEnabled: !nutMode && telemetryMode !== 2 && live
+    readonly property bool nutMode: Plasmoid.configuration.monitoringProvider === 1
+    readonly property string nutDevice: Plasmoid.configuration.nutDevice
+    readonly property string nutCommand: Nut.command(Plasmoid.configuration.nutHost, Plasmoid.configuration.nutPort, nutDevice)
+    readonly property string basicCommand: nutMode ? nutCommand : command
+    property int basicGeneration: 0
+    property int pendingBasicGeneration: 0
+    onBasicCommandChanged: {
+        basicGeneration += 1
+        resetBasic()
+        Qt.callLater(refresh)
+    }
     property bool chargeValid: live && /^\d+(?:\.\d+)?%$/.test(fields.percentage || "") && charge >= 0 && charge <= 100
-    property string telemetryMessage: !live ? "UPS disconnected" : !hidLive ? "Checking extended telemetry…" : hidStatus === "permission_denied" ? "USB permission required" : hidStatus === "dependency_missing" ? "Extended telemetry requires Python 3" : hidStatus === "unsupported" ? "Extended telemetry unsupported" : hidStatus === "partial" ? "Some readings unavailable" : hidStatus === "available" ? "" : "Extended telemetry read failed"
+    property string telemetryMessage: nutMode ? (live ? "" : upowerError || "UPS disconnected") : !live ? "UPS disconnected" : !hidLive ? "Checking extended telemetry…" : hidStatus === "permission_denied" ? "USB permission required" : hidStatus === "dependency_missing" ? "Extended telemetry requires Python 3" : hidStatus === "unsupported" ? "Extended telemetry unsupported" : hidStatus === "partial" ? "Some readings unavailable" : hidStatus === "available" ? "" : "Extended telemetry read failed"
     property int hidGeneration: 0
     property int pendingHidGeneration: 0
     property string upsIdentity: ""
@@ -51,7 +63,7 @@ PlasmoidItem {
             hidLast = 0
         }
     }
-    property bool showPowerPolicy: Plasmoid.configuration.showPowerPolicy
+    property bool showPowerPolicy: !nutMode && Plasmoid.configuration.showPowerPolicy
     property int visualLow: Plasmoid.configuration.percentageLow
     property int visualCritical: Plasmoid.configuration.percentageCritical
     property int visualAction: Plasmoid.configuration.percentageAction
@@ -64,13 +76,14 @@ PlasmoidItem {
     property var telemetry: ({})
     property double hidLast: 0
     property bool hidBusy: false
-    property bool hidLive: live && telemetryMode !== 2 && hidLast > 0 && nowMs - hidLast < staleTimeout
+    property bool hidLive: live && telemetryMode !== 2 && (nutMode || (hidLast > 0 && nowMs - hidLast < staleTimeout))
     property string hidPath: decodeURIComponent(Qt.resolvedUrl("../scripts/read-ups.py").toString().replace(/^file:\/\//, ""))
     property string hidCommand: "timeout -k 1s 4s python3 " + "'" + hidPath.replace(/'/g, "'\\''") + "'"
     property bool hidMonitoringActive: hidLive && (hidStatus === "available" || hidStatus === "partial")
-    property string monitoringSource: hidMonitoringActive ? "UPower + USB HID" : "UPower"
+    property string monitoringSource: nutMode ? "NUT" : hidMonitoringActive ? "UPower + USB HID" : "UPower"
     readonly property color separatorColor: "#424850"
     property bool loadValid: hidLive && typeof telemetry.load === "number"
+    property bool realPowerValid: nutMode && hidLive && typeof telemetry.realPower === "number"
     property color loadColor: !loadValid ? normalColor : telemetry.load >= 90 ? badColor : telemetry.load >= 75 ? "#f97316" : telemetry.load >= 50 ? "#eab308" : goodColor
     function hidValue(key, divisor, decimals, suffix) {
         return hidLive && typeof telemetry[key] === "number" ? (telemetry[key] / divisor).toFixed(decimals) + suffix : "—"
@@ -92,8 +105,12 @@ PlasmoidItem {
         if (!live) return normalColor
         switch (String(fields["warning-level"] || "").trim().toLowerCase()) {
         case "none": return goodColor
+        case "replace battery":
+        case "bypass":
         case "discharging":
         case "low": return cautionColor
+        case "overload":
+        case "shutdown pending":
         case "critical":
         case "action": return badColor
         default: return normalColor
@@ -106,14 +123,53 @@ PlasmoidItem {
         let value = policy[key]
         return value !== undefined && value !== "" && isFinite(Number(value)) ? Number(value) + "%" : "—"
     }
-    property string powerSource: !live ? "—" : fields.state === "discharging" ? "Battery" : fields.state === "charging" || fields.state === "fully-charged" ? "AC mains" : fields["on-battery"] === "yes" ? "Battery" : fields["on-battery"] === "no" ? "AC mains" : "Unknown"
+    property string powerSource: !live ? "—" : nutMode ? (fields["on-battery"] === "yes" ? "Battery" : fields["on-battery"] === "no" ? "AC mains" : "Unknown") : fields.state === "discharging" ? "Battery" : fields.state === "charging" || fields.state === "fully-charged" ? "AC mains" : fields["on-battery"] === "yes" ? "Battery" : fields["on-battery"] === "no" ? "AC mains" : "Unknown"
     property color normalColor: "#e6e9ed"
+    function resetBasic() {
+        connected = false
+        lastSuccess = 0
+        lastRead = "—"
+        upowerError = ""
+        fields = ({})
+        policy = ({})
+        upsIdentity = ""
+        knownSupported = false
+        telemetry = ({})
+        hidLast = 0
+        hidGeneration += 1
+    }
+
     function refresh() {
         if (upowerBusy) return
+        if (!basicCommand) {
+            upowerError = "Configure NUT in Hardware"
+            return
+        }
         upowerBusy = true
-        runner.disconnectSource(command)
-        runner.connectSource(command)
+        pendingBasicGeneration = basicGeneration
+        runner.connectSource(basicCommand)
     }
+
+    function markBasicRead() {
+        lastSuccess = Date.now()
+        nowMs = lastSuccess
+        lastRead = Qt.formatTime(new Date(), "HH:mm:ss")
+    }
+
+    function parseNut(output) {
+        const readings = Nut.read(output, nutDevice)
+        if (!readings) {
+            resetBasic()
+            upowerError = "NUT returned no telemetry"
+            return
+        }
+        fields = readings.fields
+        telemetry = readings.telemetry
+        knownSupported = Object.keys(telemetry).length > 0
+        connected = true
+        markBasicRead()
+    }
+
     function parse(output) {
         let sections = output.split("---POLICY---")
         let devices = sections[0].split(/^Device:\s*/m)
@@ -146,11 +202,7 @@ PlasmoidItem {
         fields = data
         policy = p
         connected = identity !== ""
-        if (connected) {
-            lastSuccess = Date.now()
-            nowMs = lastSuccess
-            lastRead = Qt.formatTime(new Date(), "HH:mm:ss")
-        }
+        if (connected) markBasicRead()
     }
     P5.DataSource {
         id: runner
@@ -159,7 +211,21 @@ PlasmoidItem {
         onNewData: function(sourceName, data) {
             disconnectSource(sourceName)
             root.upowerBusy = false
+            if (root.pendingBasicGeneration !== root.basicGeneration) {
+                root.refresh()
+                return
+            }
             const code = data["exit code"]
+            if (root.nutMode) {
+                if (code === 0) {
+                    root.upowerError = ""
+                    root.parseNut(data.stdout || "")
+                } else {
+                    root.resetBasic()
+                    root.upowerError = Nut.error(code)
+                }
+                return
+            }
             root.upowerError = code === 127 ? "UPower or timeout unavailable" : code === 0 ? "" : "UPower read failed"
             if (code === 0) root.parse(data.stdout || "")
             else {
@@ -304,16 +370,16 @@ PlasmoidItem {
                 Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.separatorColor }
                 Text { color: root.normalColor; text: "Extended telemetry"; font.bold: true }
                 RowLayout {
-                    visible: root.telemetryMode === 1 || root.loadValid
+                    visible: root.telemetryMode === 1 || root.loadValid || root.realPowerValid
                     Layout.fillWidth: true
-                    Text { color: root.normalColor; font.pointSize: 22; font.bold: true; text: root.loadValid && typeof root.telemetry.rated === "number" ? "~" + Math.round(root.telemetry.load * root.telemetry.rated / 100) + " W" : "—" }
+                    Text { color: root.normalColor; font.pointSize: 22; font.bold: true; text: root.realPowerValid ? Math.round(root.telemetry.realPower) + " W" : root.loadValid && typeof root.telemetry.rated === "number" ? "~" + Math.round(root.telemetry.load * root.telemetry.rated / 100) + " W" : "—" }
                     Item { Layout.fillWidth: true }
                     Text { color: root.loadColor; font.pointSize: 18; font.bold: true; text: root.loadValid ? root.telemetry.load + "%" : "—" }
                 }
                 Rectangle {
                     visible: root.telemetryMode === 1 || root.loadValid
                     Layout.fillWidth: true; Layout.preferredHeight: 7; radius: 4; color: "#343b45"
-                    Rectangle { height: parent.height; width: parent.width * (root.loadValid ? root.telemetry.load / 100 : 0); radius: 4; color: root.loadColor }
+                    Rectangle { height: parent.height; width: parent.width * (root.loadValid ? Math.min(1, root.telemetry.load / 100) : 0); radius: 4; color: root.loadColor }
                 }
                 RowLayout {
                     visible: root.telemetryMode === 1 || root.loadValid
@@ -339,7 +405,7 @@ PlasmoidItem {
                 }
                 Text { visible: root.telemetryMessage !== ""; color: root.cautionColor; Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.telemetryMessage; font.pointSize: 9 }
                 Rectangle {
-                    visible: root.live && root.hidLive && root.hidStatus === "permission_denied"
+                    visible: !root.nutMode && root.live && root.hidLive && root.hidStatus === "permission_denied"
                     Layout.fillWidth: true; Layout.preferredHeight: 32; radius: 4; color: "#424850"
                     opacity: root.usbSetupBusy ? 0.65 : 1
                     Text { anchors.centerIn: parent; text: "Set up USB permissions"; color: root.normalColor }
@@ -355,7 +421,7 @@ PlasmoidItem {
                     }
                 }
                 Text {
-                    visible: root.hidLive && root.hidStatus === "permission_denied" && root.usbSetupFailed
+                    visible: !root.nutMode && root.hidLive && root.hidStatus === "permission_denied" && root.usbSetupFailed
                     Layout.fillWidth: true
                     text: "USB setup did not complete. Check Konsole or the Hardware settings."
                     color: root.cautionColor
@@ -425,7 +491,7 @@ PlasmoidItem {
                 }
                 Text {
                     visible: Plasmoid.configuration.showMonitoringSource
-                    text: root.monitoringSource
+                    text: "Monitoring source: " + root.monitoringSource
                     color: root.normalColor
                     opacity: 0.65
                     font.pointSize: 9

@@ -1,6 +1,6 @@
 # UPS Buddies development record
 
-UPS Buddies (“Your desktop power companion.”) is a KDE Plasma widget by kT Apps. The stable development baseline is v1.5.4 and the planned first public release is v1.6.0. See [AGENTS.md](AGENTS.md) for ongoing development instructions.
+UPS Buddies (“Your desktop power companion.”) is a KDE Plasma widget by kT Apps. The stable development baseline is v1.5.4 and v1.6.0 was the first public release. See [AGENTS.md](AGENTS.md) for ongoing development instructions.
 
 ## Workspace baseline
 
@@ -109,3 +109,12 @@ The owner restored Add and Remove in Konsole without a separately installed help
 ### v1.6.0 release preparation
 
 Built `dist/ups-buddies-v1.6.0.plasmoid` after the owner approved the version. The package uses the validated v1.5.24 runtime payload. See the [acceptance record](marketplace/ACCEPTANCE.md) for completed validation and remaining checks. Store listing artwork and publication are managed separately from the package.
+
+### v1.6.1 release notes
+
+- Added optional read-only local and remote NUT monitoring, using the installed `upsc` client. Each widget selects one UPS. UPower with optional USB HID remains the default.
+- Added server settings, UPS discovery, a connection test, and guided client installation in Hardware. The installer hands off the fixed command to Konsole on supported APT systems. Connection security remains with the installed NUT client.
+- NUT telemetry expires with its basic status. The widget discards pending poll results from a previous connection and hides the local UPower policy and USB permission controls in NUT mode.
+- Validated the default USB path, NUT target selection, zero and missing readings, combined battery and low-battery flags, failed polls, recovery, and switching back to USB in an isolated offscreen Plasma viewer with simulated `upsc` and UPower output. The Hardware tab detected the simulated client, discovered two UPS names, and completed a connection test. Live NUT servers and package installation through the Hardware button were outside this fixture. The 15 package regression tests passed on source and extracted payload. The archive and SHA-256 checksum passed verification. The local Plasma package upgraded from v1.6.0 to v1.6.1 and the Plasma shell service was active after restart.
+- Added a Hardware warning for UPower / USB when UPower lists no UPS and the standard local NUT endpoint responds. An isolated Plasma fixture verified the warning with local NUT present, its removal when UPower detects a UPS, and its absence if the local NUT connection is refused.
+- The owner confirmed live local NUT readings, the local NUT warning, recovery of UPower detection after stopping NUT and reconnecting the USB data cable, and successful widget operation after logout and login. The [NUT user guide](UPS-Buddies-NUT-Guide.md) documents setup and switching. Live remote NUT and KDE Store delivery remain to be verified.
