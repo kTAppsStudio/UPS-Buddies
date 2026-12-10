@@ -15,7 +15,19 @@ Basic monitoring requires a USB UPS recognised by UPower and needs no additional
 
 ## Screenshots
 
-See the [KDE Store listing](https://store.kde.org/p/2383824/) for screenshots. To generate simulated previews locally, run `python3 scripts/capture-simulated.py` with PyQt6 and Qt Quick installed.
+These previews use simulated data. The Hardware settings preview shows NUT setup in v1.6.1.
+
+| ![UPS Buddies running on battery power](Screenshots/Simulated/on-battery.png) | ![UPS Buddies showing extended telemetry on AC mains](Screenshots/Simulated/extended-telemetry.png) |
+| :---: | :---: |
+| *Running on battery* | *Online with extended telemetry* |
+| ![UPS Buddies showing telemetry from NUT](Screenshots/Simulated/nut-telemetry.png) | ![UPS Buddies with no UPS connected](Screenshots/Simulated/ups-disconnected.png) |
+| *Online with NUT telemetry* | *UPS not connected* |
+| ![UPS Buddies showing the USB permission prompt](Screenshots/Simulated/usb-permission-required.png) | |
+| *USB permission required* | |
+
+| ![UPS Buddies General settings](Screenshots/Simulated/settings-general.png) | ![UPS Buddies Appearance settings](Screenshots/Simulated/settings-appearance.png) | ![UPS Buddies Hardware settings](Screenshots/Simulated/settings-hardware.png) |
+| :---: | :---: | :---: |
+| *General* | *Appearance* | *Hardware* |
 
 ## Supported platforms and hardware
 
