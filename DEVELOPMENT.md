@@ -112,6 +112,8 @@ Built `dist/ups-buddies-v1.6.0.plasmoid` after the owner approved the version. T
 
 ### v1.6.1 release notes
 
+The owner confirmed that v1.6.1 was published on the [KDE Store](https://store.kde.org/p/2383824/).
+
 - Added optional read-only local and remote NUT monitoring, using the installed `upsc` client. Each widget selects one UPS. UPower with optional USB HID remains the default.
 - Added server settings, UPS discovery, a connection test, and guided client installation in Hardware. The installer hands off the fixed command to Konsole on supported APT systems. Connection security remains with the installed NUT client.
 - NUT telemetry expires with its basic status. The widget discards pending poll results from a previous connection and hides the local UPower policy and USB permission controls in NUT mode.

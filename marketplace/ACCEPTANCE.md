@@ -22,6 +22,7 @@ The tester account showed v1.6.0 in About and the older permission-button label 
 
 ## v1.6.1 release package
 
+- The owner confirmed publication of v1.6.1 on the [KDE Store](https://store.kde.org/p/2383824/).
 - Verified clean installation, upgrade from v1.6.0, removal, and reinstallation of v1.6.0 using KPackage in an isolated data directory. The v1.6.1 archive and checksum passed verification.
 - On the owner's Kubuntu 26.04 system with an APC Back-UPS BGM2200B-GR and NUT 2.8.4, the owner confirmed live readings through localhost, the Hardware warning, a successful return to UPower / USB after stopping NUT and reconnecting the USB data cable, and normal widget operation after logout and login.
 - Remote targeting and poll recovery were exercised with simulated responses. Live remote NUT and v1.6.1 delivery through **Get New Widgets** remain open.
