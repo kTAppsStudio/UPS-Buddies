@@ -12,11 +12,34 @@
 
 Monitor one UPS from your KDE Plasma desktop through UPower/USB or a local or remote NUT server.
 
-## Detailed description
+## Product description
 
-UPS Buddies shows charge, power source, battery state, communication status, and warnings for one UPS per widget. UPower / USB is the default provider. Optional USB HID telemetry adds load percentage, rated output, input and battery voltages, and estimated runtime when the connected hardware exposes compatible standard measurements. The optional NUT provider reads an existing local or remote server through `upsc` and displays reported real power when available. It can estimate wattage from load and rated output when both are available.
+**Your power. Your peace of mind.**
 
-Use Appearance settings to choose which details are shown. In USB mode, the widget can show UPower policy information. The widget monitors UPS status and leaves shutdown management to the system. Basic monitoring uses your normal desktop account. An administrator can enable optional access to compatible USB interfaces after reviewing a device-specific rule.
+UPS Buddies is a lightweight monitoring widget for KDE Plasma 6. Keep track of one uninterruptible power supply (UPS) per widget from your desktop or panel. Monitor a USB UPS through UPower, or connect to a local or remote Network UPS Tools (NUT) server.
+
+### Features
+
+- Battery charge, charging state, AC mains or battery power, and communication status
+- Remaining runtime, load, rated output, and input and battery voltages when available
+- Power in watts reported by NUT when available, or estimated from load and rated output
+- Colour-coded battery and warning indicators with configurable display thresholds
+- Adjustable refresh interval and controls for which readings appear
+- UPS discovery and connection testing in NUT mode
+
+### Compatibility and setup
+
+Requires **KDE Plasma 6.6 or newer**. UPS Buddies has been tested on Kubuntu with an APC Back-UPS connected over USB. Available readings depend on the UPS and the selected provider.
+
+**UPower / USB** is the default. Basic monitoring uses UPower. Optional electrical readings depend on compatible USB HID measurements and may require USB permissions.
+
+For **NUT**, open **Settings → Hardware**, choose **Network UPS Tools (NUT)**, and select a UPS from an existing NUT server. The widget uses the optional `upsc` client and offers guided installation on supported APT systems. Use a trusted LAN or VPN for remote monitoring. [NUT setup and switching guide](https://github.com/kTAppsStudio/UPS-Buddies/blob/HEAD/UPS-Buddies-NUT-Guide.md)
+
+UPS Buddies reads and displays UPS status. Shutdown policy is managed separately. When local NUT and UPower share the same USB UPS, the NUT driver can make the device unavailable to UPower.
+
+### About
+
+UPS Buddies is developed by kT Apps as part of the Buddies family of applications. [Visit kT Apps](https://ktapps.app/)
 
 ## Installation requirements and limitations
 
