@@ -1,6 +1,6 @@
 # UPS Buddies quick install
 
-UPS Buddies monitors one UPS per widget on KDE Plasma through UPower/USB or an existing NUT server. Version 1.6.1 requires Plasma 6.6 or newer. The owner previously tested on Plasma 6.6.7 with Wayland, Kubuntu 26.04, UPower 1.91.1, and an APC Back-UPS BGM2200B-GR. Other UPS models can provide basic readings if UPower recognises them.
+UPS Buddies monitors one UPS per widget on KDE Plasma through UPower/USB or an existing NUT server. Version 1.6.1 requires Plasma 6.6 or newer.
 
 ## Install from KDE Store
 

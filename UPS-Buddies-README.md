@@ -2,6 +2,8 @@
 
 **Historical development beta documentation.** For current features and requirements, see the [README](README.md), [Quick Install guide](UPS-Buddies-Quick-Install.md), or [NUT user guide](UPS-Buddies-NUT-Guide.md). Optional NUT support was added in v1.6.1.
 
+For NUT in v1.6.1 and later, configure any credentials, TLS certificates, and certificate verification through your installed `upsc` client, as supported by its version. Use a trusted LAN or VPN for remote monitoring. [NUT client configuration](https://networkupstools.org/docs/man/nutauth.conf.html)
+
 **Development beta · kT Apps · https://ktapps.app/**
 
 Native KDE Plasma 6 desktop widget for USB UPS devices recognized by UPower, with extended telemetry for the APC Back-UPS BGM2200B-GR (2200 VA / 1320 W). The previous v1.4.x baseline was tested on Kubuntu 26.04, Plasma 6.6.7, Wayland and UPower 1.91.1. Live load percentage verified against the UPS display while playing Overwatch; successful full reboot of v1.4.1 confirmed by the user. The v1.4.2 colour changes were verified during charging and discharging; a separate v1.4.2 reboot test has not been reported.
