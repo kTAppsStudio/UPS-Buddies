@@ -40,4 +40,4 @@ The [Quick Install guide](UPS-Buddies-Quick-Install.md) covers installation and 
 - The desktop widget expands for additional rows. Use desktop edit mode to shrink the outer widget after hiding rows.
 - The bundled logo appears on the running applet and in its footer. Plasma's metadata-driven About tab and Add Widgets list use the standard battery icon.
 
-[Report an issue](https://github.com/kTAppsStudio/UPS-Buddies/issues) · [MIT licence](LICENSE) · [Development and release notes](DEVELOPMENT.md)
+[Report an issue](https://github.com/kTAppsStudio/UPS-Buddies/issues) · [MIT licence](LICENSE)
