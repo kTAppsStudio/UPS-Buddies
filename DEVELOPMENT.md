@@ -99,7 +99,7 @@ Version 1.5.20 is a local release candidate. Version 1.6.0 and publication requi
 - v1.5.19 could pass unprivileged script output to an elevated write and overwrite or remove any existing file at its fixed rule path. The candidate runs discovery and rule preview unprivileged and gives the administrator separate, deliberate control of rule changes. The legacy root rule is retained for historical reference and excluded by the package allowlist.
 - The UI invalidates pending HID results when monitoring is disabled or the UPower identity changes. Dependency and basic read errors are surfaced separately from a normal disconnect. Hardware setup keeps a single check in flight and reports time-outs. No design or power-policy behavior was added.
 
-See [the manual acceptance checklist](marketplace/ACCEPTANCE.md) and [the marketplace assets](marketplace/README.md).
+The manual acceptance checklist and marketplace assets are kept in the local `marketplace/` directory.
 
 
 ### Guided USB permissions in v1.5.22
@@ -108,7 +108,7 @@ The owner restored Add and Remove in Konsole without a separately installed help
 
 ### v1.6.0 release preparation
 
-Built `dist/ups-buddies-v1.6.0.plasmoid` after the owner approved the version. The package uses the validated v1.5.24 runtime payload. See the [acceptance record](marketplace/ACCEPTANCE.md) for completed validation and remaining checks. Store listing artwork and publication are managed separately from the package.
+Built `dist/ups-buddies-v1.6.0.plasmoid` after the owner approved the version. The package uses the validated v1.5.24 runtime payload. The local marketplace acceptance record lists completed validation and remaining checks. Store listing artwork and publication are managed separately from the package.
 
 ### v1.6.1 release notes
 
